@@ -1,0 +1,35 @@
+name: Ordner sortieren
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sortieren:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dateien einsortieren
+        run: |
+          mkdir -p notebooks src/bayes_basket tests scripts images data/raw data/processed models outputs
+          mvx() { if [ -f "$1" ]; then mv "$1" "$2"; fi; }
+          for f in *.ipynb; do mvx "$f" notebooks/; done
+          for f in *.parquet; do mvx "$f" data/processed/; done
+          for f in *.png; do mvx "$f" images/; done
+          for f in test_*.py conftest.py synthetic.py; do mvx "$f" tests/; done
+          for f in __init__.py backtest.py config.py evaluation.py features.py metrics.py; do mvx "$f" src/bayes_basket/; done
+          mvx run_pipeline.sh scripts/
+          if [ -f "README (1).md" ]; then
+            a=$(stat -c %s README.md); b=$(stat -c %s "README (1).md")
+            if [ "$a" -lt "$b" ]; then mv README.md data/README.md; mv "README (1).md" README.md
+            else mv "README (1).md" data/README.md; fi
+          fi
+          for f in download*; do
+            if [ -s "$f" ] && [ ! -f .gitignore ]; then mv "$f" .gitignore; else rm -f "$f"; fi
+          done
+          for d in images data/raw data/processed models outputs; do touch "$d/.gitkeep"; done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -f
+          git diff --cached --quiet || { git commit -m "Ordnerstruktur hergestellt"; git push; }
