@@ -1,0 +1,52 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+
+# ---------- Virtuelle Umgebungen ----------
+.venv/
+venv/
+env/
+.python-version
+
+# ---------- Geheimnisse / Zugangsdaten (niemals committen) ----------
+.env
+.env.*
+*.key
+*.pem
+secrets.*
+credentials*.json
+*token*.txt
+
+# ---------- Betriebssystem & Editoren ----------
+.DS_Store
+.AppleDouble
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.idea/
+.vscode/
+
+# ---------- Daten: werden von den Notebooks erzeugt (siehe data/README.md) ----------
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+# Modellierungsdatensatz und kleine Zwischenergebnisse sind eingecheckt, damit Notebooks 12-19 ohne Neudownload laufen (siehe data/README.md)
+!data/processed/.gitkeep
+!data/processed/basket_features.parquet
+!data/processed/clusters.parquet
+!data/processed/predictions_*.parquet
+!data/processed/.gitkeep
+
+# ---------- Trainierte Modelle & erzeugte Ausgaben ----------
+models/*
+!models/.gitkeep
+outputs/*
+!outputs/.gitkeep
